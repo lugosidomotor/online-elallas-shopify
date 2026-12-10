@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Unit + end-to-end tests (node:test, D1 emulated with node:sqlite)
+        run: node --test tests/
+
+  worker-bundle:
+    name: Wrangler dry-run bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bundle the Worker without deploying
+        working-directory: worker
+        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.example.toml --outdir ../dist
+
+  theme-check:
+    name: Shopify Theme Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble a minimal theme around the sections
+        run: |
+          mkdir -p /tmp/theme/{sections,templates,layout,config,locales}
+          cp shopify/sections/*.liquid /tmp/theme/sections/
+          cp shopify/templates/*.json /tmp/theme/templates/
+          echo '<!doctype html><html><head>{{ content_for_header }}</head><body>{{ content_for_layout }}</body></html>' > /tmp/theme/layout/theme.liquid
+          echo '[]' > /tmp/theme/config/settings_schema.json
+          echo '{}' > /tmp/theme/locales/en.default.json
+      - name: Theme Check (errors fail the build)
+        run: npx --yes @shopify/cli@3 theme check --path /tmp/theme --fail-level error

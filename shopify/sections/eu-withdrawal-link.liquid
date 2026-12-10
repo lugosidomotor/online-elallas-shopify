@@ -1,0 +1,54 @@
+{% comment %}
+  Mindig látható „Elállás a szerződéstől” link – 45/2014. (II. 26.) Korm. rendelet 22. § (1b):
+  a funkciót „elállás a szerződéstől” szöveggel, jól láthatóan és könnyen hozzáférhetően, az elállási idő alatt
+  folyamatosan elérhetővé kell tenni (az NKFH szerint nem lehet „elrejtve a menüpontok közé”).
+  Téma-szerkesztő → Fejléc vagy Lábléc csoport → Szekció hozzáadása → „Online elállás – link”.
+  A link szövege szándékosan nem szerkeszthető.
+{% endcomment %}
+
+{%- assign eu_wd_url = section.settings.page_url | default: '/pages/elallas' -%}
+<div class="eu-wd-linkbar eu-wd-linkbar-{{ section.id }}">
+  <a class="eu-wd-linkbar__a" href="{{ eu_wd_url | escape }}">Elállás a szerződéstől</a>
+</div>
+
+<style>
+  .eu-wd-linkbar-{{ section.id }} {
+    background: {{ section.settings.background }};
+    text-align: {{ section.settings.alignment }};
+    padding: {{ section.settings.padding }}px 16px;
+  }
+  .eu-wd-linkbar-{{ section.id }} .eu-wd-linkbar__a {
+    color: {{ section.settings.text_color }};
+    font-size: {{ section.settings.font_size }}px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .eu-wd-linkbar-{{ section.id }} .eu-wd-linkbar__a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>
+
+{% schema %}
+{
+  "name": "Online elállás – link",
+  "enabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "url", "id": "page_url", "label": "Elállási oldal", "info": "Üresen: /pages/elallas" },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Igazítás",
+      "options": [
+        { "value": "left", "label": "Balra" },
+        { "value": "center", "label": "Középre" },
+        { "value": "right", "label": "Jobbra" }
+      ],
+      "default": "center"
+    },
+    { "type": "color", "id": "background", "label": "Háttérszín", "default": "#f3f4f6" },
+    { "type": "color", "id": "text_color", "label": "Szövegszín", "default": "#111827" },
+    { "type": "range", "id": "font_size", "label": "Betűméret", "min": 12, "max": 18, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "padding", "label": "Függőleges térköz", "min": 4, "max": 16, "step": 2, "unit": "px", "default": 8 }
+  ],
+  "presets": [{ "name": "Online elállás – link" }]
+}
+{% endschema %}

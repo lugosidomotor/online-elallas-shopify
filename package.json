@@ -1,0 +1,12 @@
+{
+  "name": "online-elallas-shopify",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kétlépcsős online elállási funkció Shopify webáruházakhoz (Cloudflare Worker + D1 + Resend)",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

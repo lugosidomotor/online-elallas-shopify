@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "eu_withdrawal": {
+      "type": "eu-withdrawal",
+      "settings": {
+        "heading": "Elállás a szerződéstől",
+        "intro_text": "Ezen az online felületen bejelentkezés nélkül gyakorolhatja elállási jogát. A megerősítés után e-mailben átvételi elismervényt küldünk a beérkezés napjával és időpontjával."
+      }
+    }
+  },
+  "order": ["eu_withdrawal"]
+}

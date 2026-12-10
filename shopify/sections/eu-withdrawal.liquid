@@ -1,0 +1,353 @@
+{% comment %}
+  Online elállási funkció – 45/2014. (II. 26.) Korm. rendelet 22. § (1a)–(1c), (EU) 2023/2673 (2011/83/EU 11a. cikk)
+  Telepítés: sections/eu-withdrawal.liquid  +  templates/page.elallas.json  →  /pages/elallas
+  https://github.com/lugosidomotor/online-elallas-shopify
+{% endcomment %}
+
+<section class="eu-wd-wrap" id="eu-withdrawal-{{ section.id }}" data-api-base="{{ section.settings.worker_url | strip | escape }}">
+  <style>
+    .eu-wd-wrap { max-width: 720px; margin: 40px auto; padding: 0 20px; font-family: inherit; color: #111827; }
+    .eu-wd-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 28px 26px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    .eu-wd-title { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
+    .eu-wd-lead { margin: 0 0 22px; color: #4b5563; font-size: 15px; line-height: 1.55; }
+    .eu-wd-steps { display: flex; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; font-size: 13px; color: #6b7280; flex-wrap: wrap; }
+    .eu-wd-step { padding: 4px 10px; border-radius: 999px; background: #f3f4f6; }
+    .eu-wd-step.is-active { background: #111827; color: #ffffff; font-weight: 600; }
+    .eu-wd-h2 { font-size: 19px; margin: 0 0 10px; outline: none; }
+    .eu-wd-field { margin-bottom: 16px; }
+    .eu-wd-field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    .eu-wd-field input, .eu-wd-field textarea {
+      width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1px solid #d1d5db;
+      border-radius: 8px; font-size: 15px; font-family: inherit; background: #ffffff; color: #111827;
+    }
+    .eu-wd-field input:focus, .eu-wd-field textarea:focus { outline: 2px solid #111827; border-color: #111827; }
+    .eu-wd-field [aria-invalid="true"] { border-color: #b91c1c; }
+    .eu-wd-hint { font-size: 13px; color: #4b5563; margin-top: 4px; display: block; }
+    .eu-wd-err { color: #b91c1c; font-size: 13px; margin-top: 4px; display: block; }
+    .eu-wd-alert { padding: 12px 15px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; line-height: 1.5; }
+    .eu-wd-alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .eu-wd-alert-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .eu-wd-alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .eu-wd-summary { width: 100%; border-collapse: collapse; margin: 14px 0 20px; background: #f9fafb; border: 1px solid #e5e7eb; }
+    .eu-wd-summary th, .eu-wd-summary td { padding: 10px 14px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; vertical-align: top; }
+    .eu-wd-summary th { width: 38%; color: #4b5563; font-weight: 600; }
+    .eu-wd-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+    .eu-wd-btn {
+      appearance: none; border: 1px solid #111827; background: #111827; color: #ffffff;
+      padding: 12px 22px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .eu-wd-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .eu-wd-btn-sec { background: #ffffff; color: #111827; border-color: #d1d5db; }
+    .eu-wd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .eu-wd-legal { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 13px; color: #4b5563; line-height: 1.55; }
+    .eu-wd-hidden { display: none !important; }
+    .eu-wd-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    @media print { .eu-wd-actions, .eu-wd-steps, .eu-wd-legal { display: none !important; } .eu-wd-card { border: 0; box-shadow: none; } }
+  </style>
+
+  <div class="eu-wd-card">
+    <h1 class="eu-wd-title">{{ section.settings.heading | escape }}</h1>
+    <p class="eu-wd-lead">{{ section.settings.intro_text | escape }}</p>
+
+    <ol class="eu-wd-steps" aria-label="Lépések">
+      <li class="eu-wd-step is-active" data-step-badge="1">1. Adatok megadása</li>
+      <li class="eu-wd-step" data-step-badge="2">2. Elállás megerősítése</li>
+      <li class="eu-wd-step" data-step-badge="3">3. Visszaigazolás</li>
+    </ol>
+
+    <div class="eu-wd-sr" aria-live="polite" data-live></div>
+    <div class="eu-wd-alert eu-wd-alert-error eu-wd-hidden" data-global-error role="alert" tabindex="-1"></div>
+
+    <noscript>
+      <div class="eu-wd-alert eu-wd-alert-warn">
+        Az online elállási űrlap használatához JavaScript szükséges.
+        {% if section.settings.support_email != blank %}Elállási nyilatkozatát e-mailben is elküldheti: <strong>{{ section.settings.support_email | escape }}</strong>.{% endif %}
+      </div>
+    </noscript>
+
+    <!-- 1. lépés: adatok (bejelentkezés nélkül). A JS nélküli GET-beküldés megakadályozására rejtve indul. -->
+    <form data-step="1" novalidate hidden>
+      <h2 class="eu-wd-h2" tabindex="-1" data-step-heading="1">Elállási adatok</h2>
+      <div class="eu-wd-hp" aria-hidden="true">
+        <label for="eu-wd-website-{{ section.id }}">Weboldal</label>
+        <input type="text" id="eu-wd-website-{{ section.id }}" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="eu-wd-field">
+        <label for="eu-wd-name-{{ section.id }}">Fogyasztó neve *</label>
+        <input type="text" id="eu-wd-name-{{ section.id }}" name="customer_name" required maxlength="120" autocomplete="name"
+               aria-describedby="eu-wd-err-customer_name-{{ section.id }}"
+               value="{% if customer %}{{ customer.name | escape }}{% endif %}">
+        <span class="eu-wd-err" id="eu-wd-err-customer_name-{{ section.id }}" data-err="customer_name"></span>
+      </div>
+
+      <div class="eu-wd-field">
+        <label for="eu-wd-email-{{ section.id }}">E-mail cím (erre küldjük az átvételi elismervényt) *</label>
+        <input type="email" id="eu-wd-email-{{ section.id }}" name="customer_email" required maxlength="254" autocomplete="email"
+               aria-describedby="eu-wd-err-customer_email-{{ section.id }}"
+               value="{% if customer %}{{ customer.email | escape }}{% endif %}">
+        <span class="eu-wd-err" id="eu-wd-err-customer_email-{{ section.id }}" data-err="customer_email"></span>
+      </div>
+
+      <div class="eu-wd-field">
+        <label for="eu-wd-order-{{ section.id }}">Rendelésszám vagy a szerződést azonosító más adat *</label>
+        <input type="text" id="eu-wd-order-{{ section.id }}" name="order_number" required maxlength="80" placeholder="pl. #1001"
+               aria-describedby="eu-wd-hint-order-{{ section.id }} eu-wd-err-order_number-{{ section.id }}">
+        <span class="eu-wd-hint" id="eu-wd-hint-order-{{ section.id }}">A rendelés-visszaigazoló e-mailben találja. Ha nincs meg, adjon meg más azonosító adatot (pl. a rendelés dátumát és a terméket).</span>
+        <span class="eu-wd-err" id="eu-wd-err-order_number-{{ section.id }}" data-err="order_number"></span>
+      </div>
+
+      <div class="eu-wd-field">
+        <label for="eu-wd-items-{{ section.id }}">Elállással érintett termék(ek) (opcionális)</label>
+        <textarea id="eu-wd-items-{{ section.id }}" name="items_description" rows="3" maxlength="1000"
+                  aria-describedby="eu-wd-hint-items-{{ section.id }}"
+                  placeholder="Hagyja üresen, ha a teljes rendeléstől eláll, vagy sorolja fel a visszaküldeni kívánt termékeket."></textarea>
+        <span class="eu-wd-hint" id="eu-wd-hint-items-{{ section.id }}">Üresen hagyva: teljes rendelés.</span>
+      </div>
+
+      <div class="eu-wd-field">
+        <label for="eu-wd-note-{{ section.id }}">Megjegyzés (opcionális)</label>
+        <textarea id="eu-wd-note-{{ section.id }}" name="note" rows="2" maxlength="1000"></textarea>
+      </div>
+
+      {% if section.settings.turnstile_site_key != blank %}
+        <div class="eu-wd-field">
+          <div class="cf-turnstile" data-turnstile data-sitekey="{{ section.settings.turnstile_site_key | strip | escape }}" data-language="hu"></div>
+        </div>
+      {% endif %}
+
+      <div class="eu-wd-actions">
+        <button type="submit" class="eu-wd-btn" data-btn-step1>Tovább az elállás megerősítéséhez</button>
+      </div>
+    </form>
+
+    <!-- 2. lépés: ellenőrzés és kifejezett megerősítés („Elállás megerősítése”) -->
+    <div class="eu-wd-hidden" data-step="2">
+      <h2 class="eu-wd-h2" tabindex="-1" data-step-heading="2">Elállás megerősítése</h2>
+      <div class="eu-wd-alert eu-wd-alert-warn">
+        Kérjük, ellenőrizze az alábbi adatokat. Az <strong>„Elállás megerősítése”</strong> gombra kattintva elküldi a vállalkozásnak a szerződéstől való elállási nyilatkozatát.
+      </div>
+      <table class="eu-wd-summary"><tbody data-summary-body></tbody></table>
+      <div class="eu-wd-actions">
+        <button type="button" class="eu-wd-btn" data-btn-confirm>Elállás megerősítése</button>
+        <button type="button" class="eu-wd-btn eu-wd-btn-sec" data-btn-back>Vissza az adatok módosításához</button>
+      </div>
+    </div>
+
+    <!-- 3. lépés: visszaigazolás (nyomtatható) -->
+    <div class="eu-wd-hidden" data-step="3">
+      <h2 class="eu-wd-h2" tabindex="-1" data-step-heading="3">Elállási nyilatkozata rögzítésre került</h2>
+      <div class="eu-wd-alert eu-wd-alert-ok" data-done-banner></div>
+      <table class="eu-wd-summary"><tbody data-done-body></tbody></table>
+      <div class="eu-wd-actions">
+        <button type="button" class="eu-wd-btn eu-wd-btn-sec" data-btn-print>Visszaigazolás nyomtatása / mentése PDF-be</button>
+      </div>
+    </div>
+
+    <div class="eu-wd-legal">
+      {% if section.settings.company_info != blank %}<strong>Vállalkozás:</strong> {{ section.settings.company_info | escape }}<br>{% endif %}
+      {% if section.settings.return_address != blank %}<strong>Visszaküldési cím:</strong> {{ section.settings.return_address | escape }}<br>{% endif %}
+      {% if section.settings.support_email != blank %}<strong>Ügyfélszolgálat:</strong> <a href="mailto:{{ section.settings.support_email | escape }}">{{ section.settings.support_email | escape }}</a><br>{% endif %}
+      Az elállási jog gyakorlására a 45/2014. (II. 26.) Korm. rendelet szabályai vonatkoznak. A nyilatkozat benyújtásához nem kell bejelentkezni.
+      Az adatokat kizárólag az elállási nyilatkozat feldolgozásához és igazolásához kezeljük.
+    </div>
+  </div>
+</section>
+
+{% if section.settings.turnstile_site_key != blank %}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+
+<script>
+(function () {
+  var root = document.getElementById("eu-withdrawal-{{ section.id }}");
+  if (!root) return;
+
+  var apiBase = (root.getAttribute("data-api-base") || "").replace(/\/+$/, "");
+  var step1Form = root.querySelector('[data-step="1"]');
+  var step2El = root.querySelector('[data-step="2"]');
+  var step3El = root.querySelector('[data-step="3"]');
+  var globalErr = root.querySelector("[data-global-error]");
+  var live = root.querySelector("[data-live]");
+  var btnStep1 = root.querySelector("[data-btn-step1]");
+  var btnConfirm = root.querySelector("[data-btn-confirm]");
+  var btnBack = root.querySelector("[data-btn-back]");
+  var turnstileEl = root.querySelector("[data-turnstile]");
+  var confirmToken = "";
+
+  step1Form.hidden = false;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+    });
+  }
+
+  function announce(msg) { if (live) { live.textContent = ""; setTimeout(function () { live.textContent = msg; }, 50); } }
+
+  function showStep(n) {
+    step1Form.classList.toggle("eu-wd-hidden", n !== 1);
+    step2El.classList.toggle("eu-wd-hidden", n !== 2);
+    step3El.classList.toggle("eu-wd-hidden", n !== 3);
+    root.querySelectorAll("[data-step-badge]").forEach(function (el) {
+      var active = Number(el.getAttribute("data-step-badge")) === n;
+      el.classList.toggle("is-active", active);
+      if (active) el.setAttribute("aria-current", "step"); else el.removeAttribute("aria-current");
+    });
+    var heading = root.querySelector('[data-step-heading="' + n + '"]');
+    if (heading) { heading.focus({ preventScroll: true }); announce(heading.textContent); }
+    root.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function setError(msg) {
+    globalErr.textContent = msg || "";
+    globalErr.classList.toggle("eu-wd-hidden", !msg);
+    if (msg) globalErr.focus({ preventScroll: true });
+  }
+
+  function clearFieldErrors() {
+    root.querySelectorAll("[data-err]").forEach(function (el) { el.textContent = ""; });
+    step1Form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+  }
+
+  function resetTurnstile() {
+    if (turnstileEl && window.turnstile && typeof window.turnstile.reset === "function") {
+      try { window.turnstile.reset(turnstileEl); }
+      catch (e) { try { window.turnstile.reset(); } catch (e2) { /* ignore */ } }
+    }
+  }
+
+  function renderRows(tbody, rows) {
+    tbody.innerHTML = rows
+      .filter(function (r) { return r[1]; })
+      .map(function (r) { return "<tr><th scope=\"row\">" + esc(r[0]) + "</th><td>" + esc(r[1]).replace(/\n/g, "<br>") + "</td></tr>"; })
+      .join("");
+  }
+
+  async function postJson(path, body) {
+    var res = await fetch(apiBase + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    var json = await res.json().catch(function () { return {}; });
+    return { res: res, json: json };
+  }
+
+  step1Form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    setError("");
+    clearFieldErrors();
+    if (!apiBase) { setError("Az elállási felület még nincs beállítva (hiányzó API-cím a téma beállításaiban)."); return; }
+
+    var fd = new FormData(step1Form);
+    var tsInput = step1Form.querySelector('input[name="cf-turnstile-response"]');
+    if (turnstileEl && (!tsInput || !tsInput.value)) { setError("Kérjük, várja meg vagy végezze el a robotvédelmi ellenőrzést, majd kattintson újra a Tovább gombra."); return; }
+
+    btnStep1.disabled = true;
+    try {
+      var r = await postJson("/api/withdrawal/prepare", {
+        customer_name: String(fd.get("customer_name") || ""),
+        customer_email: String(fd.get("customer_email") || ""),
+        order_number: String(fd.get("order_number") || ""),
+        items_description: String(fd.get("items_description") || ""),
+        note: String(fd.get("note") || ""),
+        website: String(fd.get("website") || ""),
+        turnstile_token: tsInput ? tsInput.value : ""
+      });
+      if (!r.res.ok || !r.json.ok) {
+        if (r.json.errors) {
+          var first = null;
+          Object.keys(r.json.errors).forEach(function (field) {
+            var slot = root.querySelector('[data-err="' + field + '"]');
+            var input = step1Form.querySelector('[name="' + field + '"]');
+            if (slot) slot.textContent = String(r.json.errors[field]);
+            if (input) { input.setAttribute("aria-invalid", "true"); if (!first) first = input; }
+          });
+          if (first) first.focus();
+        } else {
+          setError(r.json.error || "Hiba történt az adatok ellenőrzése közben. Kérjük, próbálja újra.");
+        }
+        return;
+      }
+      confirmToken = r.json.confirm_token || "";
+      var s = r.json.summary || {};
+      renderRows(root.querySelector("[data-summary-body]"), [
+        ["Fogyasztó neve", s.customer_name],
+        ["E-mail cím", s.customer_email],
+        ["Rendelésszám / szerződés azonosítója", s.order_number],
+        ["Érintett termék(ek)", s.items_description],
+        ["Megjegyzés", s.note]
+      ]);
+      showStep(2);
+    } catch (err) {
+      setError("Hálózati hiba történt. Kérjük, ellenőrizze az internetkapcsolatot, és próbálja újra.");
+    } finally {
+      btnStep1.disabled = false;
+      resetTurnstile(); // a Turnstile token egyszer használatos
+    }
+  });
+
+  btnBack.addEventListener("click", function () { setError(""); showStep(1); });
+
+  btnConfirm.addEventListener("click", async function () {
+    setError("");
+    if (!confirmToken) { setError("Hiányzó megerősítési munkamenet. Kérjük, kattintson újra a Tovább gombra."); showStep(1); return; }
+    btnConfirm.disabled = true;
+    try {
+      var r = await postJson("/api/withdrawal/confirm", { confirm_token: confirmToken });
+      if (!r.res.ok || !r.json.ok) {
+        // 400 = lejárt / érvénytelen token → vissza az 1. lépésre (az adatok megmaradnak);
+        // 429 / 503 / hálózati hiba → ugyanazzal a tokennel biztonságosan újrapróbálható (idempotens).
+        // Előbb lépésváltás, utána hibaüzenet, hogy a fókusz és a felolvasás a hibán maradjon.
+        if (r.res.status === 400) { confirmToken = ""; showStep(1); }
+        setError(r.json.error || "A megerősítés nem sikerült. Kérjük, próbálja újra.");
+        return;
+      }
+      confirmToken = "";
+      var s = r.json.summary || {};
+      var banner = root.querySelector("[data-done-banner]");
+      if (r.json.email_sent) {
+        banner.innerHTML = "Az átvételi elismervényt elküldtük a megadott e-mail címre (<strong>" + esc(s.customer_email) + "</strong>). Kérjük, őrizze meg az iktatószámot.";
+      } else if (r.json.email_deferred) {
+        banner.innerHTML = "Nyilatkozatát rögzítettük. Az átvételi elismervényt rövidesen elküldjük e-mailben (a küldés átmenetileg korlátozott). Kérjük, mentse vagy nyomtassa ki ezt az oldalt.";
+      } else {
+        banner.innerHTML = "Nyilatkozatát rögzítettük. Az e-mail kézbesítése késhet (automatikusan újrapróbáljuk) – kérjük, mentse vagy nyomtassa ki ezt az oldalt.";
+      }
+      renderRows(root.querySelector("[data-done-body]"), [
+        ["Iktatószám", r.json.reference_code],
+        ["A nyilatkozat elküldésének (beérkezésének) napja és időpontja", r.json.submitted_at_local],
+        ["Fogyasztó neve", s.customer_name],
+        ["E-mail cím", s.customer_email],
+        ["Rendelésszám / szerződés azonosítója", s.order_number],
+        ["Érintett termék(ek)", s.items_description],
+        ["Megjegyzés", s.note]
+      ]);
+      showStep(3);
+    } catch (err) {
+      setError("Hálózati hiba történt a megerősítés közben. Kérjük, kattintson újra az „Elállás megerősítése” gombra – a nyilatkozat így sem kerül kétszer rögzítésre.");
+    } finally {
+      btnConfirm.disabled = false;
+    }
+  });
+
+  root.querySelector("[data-btn-print]").addEventListener("click", function () { window.print(); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Online elállás – űrlap",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Főcím (H1)", "default": "Elállás a szerződéstől" },
+    {
+      "type": "textarea",
+      "id": "intro_text",
+      "label": "Bevezető szöveg",
+      "default": "Ezen az online felületen bejelentkezés nélkül gyakorolhatja elállási jogát. A megerősítés után e-mailben átvételi elismervényt küldünk a beérkezés napjával és időpontjával."
+    },
+    { "type": "url", "id": "worker_url", "label": "Cloudflare Worker API URL", "info": "pl. https://elallas-api.pelda.hu" },
+    { "type": "text", "id": "turnstile_site_key", "label": "Cloudflare Turnstile Site Key", "info": "Erősen ajánlott (visszaélés elleni védelem). A Worker TURNSTILE_SECRET_KEY titkával együtt kapcsold be." },
+    { "type": "text", "id": "company_info", "label": "Vállalkozás neve és székhelye (opcionális)", "info": "pl. Minta Kft., 1234 Budapest, Minta utca 1." },
+    { "type": "text", "id": "return_address", "label": "Visszaküldési cím" },
+    { "type": "text", "id": "support_email", "label": "Ügyfélszolgálati e-mail (alternatív csatorna)" }
+  ],
+  "presets": [{ "name": "Online elállás – űrlap" }]
+}
+{% endschema %}

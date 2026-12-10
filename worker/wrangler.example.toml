@@ -1,0 +1,40 @@
+# Másold le: cp wrangler.example.toml wrangler.toml  (a wrangler.toml a .gitignore-ban van)
+name = "online-elallas"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+# 10 percenként: e-mail / Shopify újrapróbálás, végleges hiba riasztás, adattakarítás
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "online-elallas"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+STORE_NAME = "Minta Webáruház"
+COMPANY_NAME = "Minta Kft."
+COMPANY_ADDRESS = "1234 Budapest, Minta utca 1."
+RETURN_ADDRESS = "1234 Budapest, Raktár utca 2."
+TERMS_URL = "https://pelda.hu/policies/terms-of-service"
+# Vesszővel elválasztva az összes storefront origin (fődomain, www, myshopify)
+ALLOWED_ORIGIN = "https://pelda.hu,https://www.pelda.hu"
+# Külön küldő aldomain a Resendben (pl. send.pelda.hu), hogy ne ütközzön a fődomain MX/SPF rekordjaival
+FROM_EMAIL = "elallas@send.pelda.hu"
+REPLY_TO_EMAIL = "hello@pelda.hu"
+ADMIN_NOTIFY_EMAIL = "hello@pelda.hu"
+TIMEZONE = "Europe/Budapest"
+# "true", ha a visszaküldés költségét a vállalkozás viseli
+SELLER_PAYS_RETURN = "false"
+# 0 = a nyilatkozatok nem törlődnek automatikusan; pl. 1825 = 5 év után törlés
+RETENTION_DAYS = "0"
+# Shopify Admin API verzió (negyedévente frissítsd egy támogatott verzióra)
+SHOPIFY_API_VERSION = "2026-04"
+
+# Titkok (SOHA ne kerüljenek ide):
+#   npx wrangler secret put HMAC_SECRET           # openssl rand -hex 32
+#   npx wrangler secret put RESEND_API_KEY        # re_...
+#   npx wrangler secret put TURNSTILE_SECRET_KEY  # erősen ajánlott (Cloudflare Turnstile)
+#   npx wrangler secret put SHOPIFY_STORE_DOMAIN  # opcionális, pl. pelda.myshopify.com
+#   npx wrangler secret put SHOPIFY_ADMIN_TOKEN   # opcionális (read_orders, write_orders; régebbi rendelésekhez read_all_orders)
