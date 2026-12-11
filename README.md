@@ -209,7 +209,7 @@ Ha egy kötelező beállítás hiányzik, az API `503`-mal áll le, és e-mailes
 ## Fejlesztés és tesztek
 
 ```bash
-node --test tests/                      # 57 teszt: egységtesztek + teljes Worker-folyamatok (D1 helyett node:sqlite) + frissítés
+node --test "tests/*.test.mjs"         # 57 teszt: egységtesztek + teljes Worker-folyamatok (D1 helyett node:sqlite) + frissítés
 node scripts/update-tlds.mjs            # IANA TLD-lista frissítése (worker/src/tlds.js)
 cd worker && npx wrangler dev           # helyi futtatás workerd-ben (helyi D1)
 ```

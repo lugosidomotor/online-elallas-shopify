@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Unit + end-to-end tests (node:test, D1 emulated with node:sqlite)
-        run: node --test tests/
+        run: node --test "tests/*.test.mjs"
 
   worker-bundle:
     name: Wrangler dry-run bundle
